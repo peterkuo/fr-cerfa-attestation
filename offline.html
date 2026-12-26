@@ -1,0 +1,1791 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="author" content="TaiOne">
+  <meta name="theme-color" content="#243b55">
+  <meta name="description" content="Generates clean print-ready French Attestation sur l'honneur and Attestation d'hébergement documents locally with zero personal data upload.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Attestation sur l'honneur — French Sworn Statement (FR)">
+  <meta property="og:description" content="Print-ready French Attestation sur l'honneur &amp; Attestation d'hébergement generator. 100% local, offline-ready, zero upload.">
+  <title>Attestation sur l'honneur</title>
+  <meta name="robots" content="noindex">
+  <style>
+:root {
+  --bg: #f5f3ec;
+  --surface: #fffef9;
+  --surface-soft: #edeae0;
+  --ink: #1f2a36;
+  --ink-soft: #52606d;
+  --accent: #243b55;
+  --accent-hover: #1a2d42;
+  --danger: #9b3b2c;
+  --line: #dad5c8;
+  --radius: 12px;
+  --tap-min: 44px;
+  --top-gap: 40px;
+  font: 100%/1.5 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+}
+@supports (height: 1svh) {
+  :root { --top-gap: clamp(40px, 5.5svh, 64px); }
+}
+@media (max-height: 500px) {
+  :root { --top-gap: 28px; }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: calc(env(safe-area-inset-top, 0px) + var(--top-gap)) max(14px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  justify-content: center;
+}
+main {
+  width: min(100%, 72rem);
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.title-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+  min-width: 0;
+}
+.title-group strong {
+  font-size: 1.15rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  overflow-wrap: anywhere;
+}
+.meta-inline {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+#version {
+  font-size: 0.85rem;
+  color: var(--ink-soft);
+  font-weight: 500;
+}
+#authorTag {
+  font-size: 0.82rem;
+  color: var(--ink-soft);
+  opacity: 0.85;
+}
+button, select, input, textarea, #offline {
+  font: inherit;
+  color: inherit;
+}
+button, select, #offline {
+  min-width: var(--tap-min);
+  min-height: var(--tap-min);
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  background: var(--surface-soft);
+  padding: 8px 14px;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+button:active { filter: brightness(0.92); }
+:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+#help {
+  flex: 0 0 auto;
+  width: 44px;
+  padding: 0;
+  font-weight: 700;
+}
+
+.error-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 14px;
+  border-radius: var(--radius);
+  border: 1px solid var(--danger);
+  background: #fdf2f0;
+  color: var(--danger);
+}
+.error-banner[hidden] { display: none; }
+
+.mode-bar {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  padding: 4px;
+  border-radius: var(--radius);
+  background: var(--surface-soft);
+  border: 1px solid var(--line);
+}
+.mode-btn {
+  background: transparent;
+  border-radius: 9px;
+  font-weight: 600;
+  font-size: 0.95rem;
+  padding: 8px 10px;
+  text-align: center;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+.mode-btn[aria-pressed="true"] {
+  background: var(--surface);
+  color: var(--accent);
+  border-color: var(--line);
+  box-shadow: 0 1px 2px #00000010;
+}
+
+.mobile-tabs {
+  display: none;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.tab-btn {
+  background: var(--surface-soft);
+  font-weight: 600;
+  font-size: 0.94rem;
+}
+.tab-btn[aria-pressed="true"] {
+  background: var(--ink);
+  color: var(--surface);
+}
+
+.workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+  gap: 20px;
+  align-items: start;
+}
+
+.editor-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+.editor-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 12px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+.preset-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  flex: 1 1 12rem;
+  min-width: 0;
+}
+.preset-wrap span { white-space: nowrap; }
+.preset-wrap select {
+  flex: 1 1 auto;
+  min-width: 0;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  padding: 6px 10px;
+}
+.preset-wrap[hidden] { display: none; }
+.toolbar-actions {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.ghost-btn {
+  background: transparent;
+  border: 1px solid var(--line);
+  font-size: 0.9rem;
+  font-weight: 600;
+  padding: 6px 12px;
+}
+.ghost-btn:hover { background: var(--surface-soft); }
+.danger-text { color: var(--danger); }
+
+.form-group {
+  margin: 0;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+.form-group[hidden] { display: none; }
+.form-group legend {
+  padding: 0 6px;
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--ink-soft);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.field-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  flex: 1 1 9rem;
+}
+.field-civ { flex: 0 0 5.5rem; }
+.field-postal { flex: 0 1 7.5rem; }
+.field-grow { flex: 2 1 12rem; }
+.field > span {
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--ink-soft);
+}
+.field input,
+.field select,
+.field textarea {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: 9px 11px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: #fff;
+  font-size: 0.97rem;
+  line-height: 1.4;
+}
+.field input[type="date"],
+#postalCode {
+  font-variant-numeric: tabular-nums;
+}
+.field textarea {
+  min-height: 112px;
+  resize: vertical;
+}
+.field-note {
+  margin: 2px 0 0;
+  font-size: 0.84rem;
+  color: var(--ink-soft);
+  line-height: 1.45;
+}
+
+.preview-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+  position: sticky;
+  top: 16px;
+}
+.preview-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.preview-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.preview-label {
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--ink-soft);
+}
+.completion-pill {
+  font-size: 0.82rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--surface-soft);
+  border: 1px solid var(--line);
+  color: var(--ink);
+}
+.completion-pill.ready {
+  background: #e3efe8;
+  border-color: #b4d4c0;
+  color: #1f4d36;
+}
+.preview-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.primary-btn, .secondary-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-weight: 600;
+  font-size: 0.93rem;
+}
+.primary-btn {
+  background: var(--accent);
+  color: #fff;
+}
+.primary-btn:hover { background: var(--accent-hover); }
+.secondary-btn {
+  background: var(--surface);
+  border: 1px solid var(--line);
+}
+.secondary-btn:hover { background: var(--surface-soft); }
+
+.paper-sheet {
+  background: #ffffff;
+  color: #181c20;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  box-shadow: 0 4px 18px #1f2a3614;
+  padding: clamp(20px, 4vw, 40px);
+  font-family: Georgia, "Times New Roman", Times, serif;
+  font-size: 0.96rem;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+.letter-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 12px 20px;
+  margin-bottom: 18px;
+}
+.letter-sender {
+  white-space: pre-line;
+  min-width: 11rem;
+}
+.letter-place-date {
+  margin-inline-start: auto;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.letter-recipient {
+  margin: 0 0 18px auto;
+  max-width: 65%;
+  text-align: right;
+  white-space: pre-line;
+}
+.letter-recipient[hidden] { display: none; }
+.letter-title {
+  margin: 14px 0 18px;
+  text-align: center;
+  font-size: 1.12rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  border-bottom: 1px solid #d5d9de;
+  padding-bottom: 10px;
+}
+.letter-subject {
+  margin: 0 0 14px;
+  font-weight: 700;
+}
+.letter-subject[hidden] { display: none; }
+.letter-body p {
+  margin: 0 0 12px;
+}
+.letter-placeholder {
+  color: #6b7280;
+  background: #f3f4f6;
+  padding: 0 4px;
+  border-radius: 3px;
+}
+.letter-penal {
+  margin-top: 14px;
+  font-size: 0.91rem;
+  color: #2f3740;
+}
+.letter-signature {
+  margin-top: 22px;
+  margin-inline-start: auto;
+  width: min(100%, 15rem);
+}
+.letter-signature p { margin: 0 0 6px; }
+.sig-label { font-weight: 700; }
+.sig-box {
+  height: 54px;
+  border-bottom: 1px dashed #9ca3af;
+}
+
+.checklist-card {
+  padding: 12px 14px;
+  border-radius: var(--radius);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  font-size: 0.88rem;
+}
+.checklist-card[hidden] { display: none; }
+.checklist-card ul {
+  margin: 6px 0 0;
+  padding-inline-start: 18px;
+}
+.checklist-card li + li { margin-top: 4px; }
+
+.disclaimer-note {
+  margin: 0;
+  font-size: 0.82rem;
+  color: var(--ink-soft);
+  line-height: 1.45;
+}
+
+.mobile-dock {
+  display: none;
+}
+
+/* Help dialog */
+dialog {
+  color: inherit;
+  width: min(92vw, 30rem);
+  max-height: 86dvh;
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--surface);
+  padding: 20px;
+}
+dialog::backdrop { background: #1f2a3655; }
+dialog form {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+dialog h2 { margin: 0; font-size: 1.2rem; }
+dialog h3 { margin: 1.1rem 0 0.3rem; font-size: 1rem; }
+dialog p { margin: 0.25rem 0 0.7rem; font-size: 0.93rem; line-height: 1.5; }
+.dialog-setting {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--line);
+}
+.dialog-setting label { font-weight: 600; font-size: 0.94rem; }
+#language {
+  min-width: max(7.4rem, 128px);
+  white-space: nowrap;
+  background: var(--bg);
+  border: 1px solid var(--line);
+}
+.region-badge {
+  display: inline-block;
+  margin: 8px 0 4px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--surface-soft);
+  font-size: 0.83rem;
+  font-weight: 600;
+  color: var(--accent);
+}
+#offline {
+  display: block;
+  margin-top: 0.8rem;
+  text-align: center;
+  text-decoration: none;
+  font-weight: 600;
+}
+footer {
+  border-top: 1px solid var(--line);
+  margin-top: 1.3rem;
+  padding-top: 1rem;
+  font-size: 0.9rem;
+}
+.footer-links {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.25rem;
+}
+.footer-links a {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+}
+footer a, summary { color: var(--accent); cursor: pointer; }
+pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+
+#update[hidden] { display: none; }
+#update {
+  max-width: 100%;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: var(--surface-soft);
+  overflow-wrap: anywhere;
+}
+#update:disabled { opacity: 0.6; }
+#updateStatus:not(:empty) { display: block; margin-block: 6px; font-size: 0.92rem; }
+#offline { overflow-wrap: anywhere; }
+
+#versions {
+  margin-block: 1rem;
+  border-block: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+#versions summary {
+  display: list-item;
+  margin: 0;
+  padding-block: 12px;
+  min-height: 46px;
+  font-weight: 600;
+  cursor: pointer;
+}
+#versions[open] { padding-bottom: 10px; }
+#versions p { margin: 6px 0 12px; font-size: 0.92rem; line-height: 1.5; }
+.current-version { font-weight: 600; }
+#pastVersions { list-style: none; padding: 0; margin: 0; }
+#pastVersions li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 0;
+  border-top: 1px solid var(--line);
+  flex-wrap: wrap;
+}
+#pastVersions div { flex: 1 0 6rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+#pastVersions time { display: block; font-weight: 400; font-size: 0.85rem; color: var(--ink-soft); }
+#pastVersions a, #allVersions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font: inherit;
+  color: inherit;
+  background: var(--surface-soft);
+  text-decoration: none;
+  padding: 8px 12px;
+  border-radius: var(--radius);
+  min-width: 48px;
+  min-height: 44px;
+  text-align: center;
+  touch-action: manipulation;
+}
+#pastVersions span { display: flex; flex-wrap: wrap; gap: 6px; flex: 2 0 max-content; max-width: 100%; }
+#pastVersions a { flex: 1 0 auto; min-width: 4rem; max-width: 100%; overflow-wrap: break-word; }
+#allVersions { width: 100%; margin-top: 4px; cursor: pointer; }
+#versions [hidden] { display: none; }
+#versions :focus-visible { outline: 2px solid currentColor; outline-offset: -2px; }
+#pastVersions a:active { opacity: 0.72; }
+
+/* Top-layer toast (R098 + R099 Undo support) */
+#toast {
+  position: fixed;
+  inset: auto auto calc(env(safe-area-inset-bottom, 0px) + 18px) 50%;
+  transform: translateX(-50%);
+  margin: 0;
+  padding: 10px 16px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--surface);
+  font-size: 0.92rem;
+  max-width: min(92vw, 26rem);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  box-shadow: 0 6px 20px #00000033;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.18s ease;
+}
+#toast:popover-open, #toast.show { opacity: 1; }
+#toast.interactive { pointer-events: auto; }
+#toast:not(:popover-open):not(.show) { display: none; }
+.toast-undo {
+  min-width: 0;
+  min-height: 32px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #ffffff26;
+  color: #fff;
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+@media (max-width: 899px) {
+  body { padding-bottom: calc(78px + env(safe-area-inset-bottom, 0px)); }
+  .mobile-tabs { display: grid; }
+  .workspace { grid-template-columns: minmax(0, 1fr); }
+  .preview-panel { position: static; }
+  .workspace[data-view="edit"] .preview-panel { display: none; }
+  .workspace[data-view="preview"] .editor-panel { display: none; }
+  .mobile-dock {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 20;
+    display: grid;
+    grid-template-columns: 1.4fr 1fr;
+    gap: 8px;
+    padding: 10px max(14px, env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom, 0px)) max(14px, env(safe-area-inset-left));
+    background: var(--surface);
+    border-top: 1px solid var(--line);
+    box-shadow: 0 -4px 16px #1f2a3614;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@media print {
+  @page {
+    size: A4;
+    margin: 18mm 20mm;
+  }
+  body {
+    background: #fff;
+    padding: 0;
+    display: block;
+  }
+  main { width: 100%; display: block; }
+  .topbar, .error-banner, .mode-bar, .mobile-tabs, .editor-panel,
+  .preview-toolbar, .checklist-card, .disclaimer-note, .mobile-dock, dialog, #toast {
+    display: none !important;
+  }
+  .workspace,
+  .workspace[data-view="edit"] .preview-panel,
+  .workspace[data-view="preview"] .preview-panel {
+    display: block !important;
+  }
+  .paper-sheet {
+    border: 0;
+    box-shadow: none;
+    padding: 0;
+    font-size: 11.5pt;
+    line-height: 1.65;
+  }
+  .letter-placeholder {
+    background: transparent;
+    color: #555;
+  }
+}
+</style>
+</head>
+<body>
+  <main>
+    <header class="topbar">
+      <div class="title-group">
+        <strong id="appTitle">Attestation sur l'honneur</strong>
+        <span class="meta-inline" dir="ltr">
+          <small id="version"></small>
+          <small id="authorTag">by TaiOne</small>
+        </span>
+      </div>
+      <button id="help" type="button" aria-label="Aide et paramètres" aria-haspopup="dialog">?</button>
+    </header>
+
+    <div id="errorBanner" class="error-banner" role="alert" hidden>
+      <span data-text="errorRecovery"></span>
+      <button id="resetAppBtn" type="button" data-text="resetApp">Réinitialiser</button>
+    </div>
+
+    <div class="mode-bar" role="group" aria-label="Type de document">
+      <button id="modeHonneur" type="button" class="mode-btn" aria-pressed="true" data-text="modeHonneur">Attestation sur l'honneur</button>
+      <button id="modeHebergement" type="button" class="mode-btn" aria-pressed="false" data-text="modeHebergement">Attestation d'hébergement</button>
+    </div>
+
+    <nav class="mobile-tabs" aria-label="Vue">
+      <button id="tabEdit" type="button" class="tab-btn" aria-pressed="true" data-text="tabEdit">Formulaire</button>
+      <button id="tabPreview" type="button" class="tab-btn" aria-pressed="false" data-text="tabPreview">Aperçu A4</button>
+    </nav>
+
+    <div class="workspace" data-view="edit">
+      <section id="editorPanel" class="editor-panel" aria-label="Formulaire">
+        <div class="editor-toolbar">
+          <label id="presetGroup" class="preset-wrap">
+            <span data-text="presetLabel">Modèle rapide</span>
+            <select id="presetSelect" aria-label="Modèle rapide">
+              <option value="custom" data-text="presetCustom">Libre</option>
+              <option value="cohabitation" data-text="presetCohabitation">Vie commune</option>
+              <option value="address" data-text="presetAddress">Sans justificatif</option>
+              <option value="loss" data-text="presetLoss">Perte de document</option>
+            </select>
+          </label>
+          <div class="toolbar-actions">
+            <button id="sampleBtn" type="button" class="ghost-btn" data-text="loadSample">Exemple</button>
+            <button id="clearBtn" type="button" class="ghost-btn danger-text" data-text="clear">Effacer</button>
+          </div>
+        </div>
+
+        <fieldset class="form-group">
+          <legend id="declarantLegend" data-text="sectionDeclarant">Déclarant(e)</legend>
+          <div class="field-row field-row-name">
+            <label class="field field-civ">
+              <span data-text="civility">Civilité</span>
+              <select id="civility">
+                <option value="Mme" data-text="civMme">Mme</option>
+                <option value="M." data-text="civM">M.</option>
+              </select>
+            </label>
+            <label class="field field-grow">
+              <span data-text="fullName">Prénom et NOM</span>
+              <input id="fullName" type="text" autocomplete="name" placeholder="Camille MARTIN">
+            </label>
+          </div>
+          <div class="field-row">
+            <label class="field">
+              <span data-text="birthDate">Date de naissance</span>
+              <input id="birthDate" type="date">
+            </label>
+            <label class="field field-grow">
+              <span data-text="birthPlace">Lieu de naissance</span>
+              <input id="birthPlace" type="text" placeholder="Lyon (69)">
+            </label>
+          </div>
+          <label class="field">
+            <span data-text="address">Adresse complète</span>
+            <input id="address" type="text" autocomplete="street-address" placeholder="18 rue de la République">
+          </label>
+          <div class="field-row">
+            <label class="field field-postal">
+              <span data-text="postalCode">Code postal</span>
+              <input id="postalCode" type="text" inputmode="numeric" maxlength="10" autocomplete="postal-code" placeholder="69002">
+            </label>
+            <label class="field field-grow">
+              <span data-text="city">Ville</span>
+              <input id="city" type="text" autocomplete="address-level2" placeholder="Lyon">
+            </label>
+          </div>
+        </fieldset>
+
+        <fieldset id="honneurFields" class="form-group">
+          <legend data-text="sectionStatement">Déclaration</legend>
+          <div class="field-row">
+            <label class="field field-grow">
+              <span data-text="recipient">Destinataire (facultatif)</span>
+              <input id="recipient" type="text" placeholder="Préfecture, CAF, Banque…">
+            </label>
+            <label class="field field-grow">
+              <span data-text="subject">Objet (facultatif)</span>
+              <input id="subject" type="text" placeholder="Attestation de situation">
+            </label>
+          </div>
+          <label class="field">
+            <span data-text="statement">Texte de la déclaration</span>
+            <textarea id="statement" rows="5" placeholder="Décrivez les faits exacts que vous attestez sur l'honneur…"></textarea>
+          </label>
+        </fieldset>
+
+        <fieldset id="hebergementFields" class="form-group" hidden>
+          <legend data-text="sectionGuest">Personne hébergée</legend>
+          <div class="field-row field-row-name">
+            <label class="field field-civ">
+              <span data-text="civility">Civilité</span>
+              <select id="guestCivility">
+                <option value="Mme" data-text="civMme">Mme</option>
+                <option value="M." data-text="civM">M.</option>
+              </select>
+            </label>
+            <label class="field field-grow">
+              <span data-text="guestFullName">Prénom et NOM de l'hébergé(e)</span>
+              <input id="guestName" type="text" placeholder="Lucas BERNARD">
+            </label>
+          </div>
+          <div class="field-row">
+            <label class="field">
+              <span data-text="guestBirthDate">Date de naissance</span>
+              <input id="guestBirthDate" type="date">
+            </label>
+            <label class="field field-grow">
+              <span data-text="guestBirthPlace">Lieu de naissance</span>
+              <input id="guestBirthPlace" type="text" placeholder="Nantes (44)">
+            </label>
+          </div>
+          <div class="field-row">
+            <label class="field">
+              <span data-text="hostingSince">Hébergé(e) depuis le</span>
+              <input id="hostingSince" type="date">
+            </label>
+          </div>
+          <p class="field-note" data-text="hostingFreeNote"></p>
+        </fieldset>
+
+        <fieldset class="form-group">
+          <legend data-text="sectionSignature">Lieu et date</legend>
+          <div class="field-row">
+            <label class="field field-grow">
+              <span data-text="signedAt">Fait à</span>
+              <input id="signedAt" type="text" placeholder="Lyon">
+            </label>
+            <label class="field">
+              <span data-text="signedDate">Le</span>
+              <input id="signedDate" type="date">
+            </label>
+          </div>
+        </fieldset>
+      </section>
+
+      <section id="previewPanel" class="preview-panel" aria-label="Aperçu">
+        <div class="preview-toolbar">
+          <div class="preview-meta">
+            <span class="preview-label" data-text="previewTitle">Aperçu du document</span>
+            <span id="completionStatus" class="completion-pill" dir="ltr">0 / 6</span>
+          </div>
+          <div class="preview-actions">
+            <button id="printBtn" type="button" class="primary-btn">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+              <span data-text="printBtn">Imprimer / PDF</span>
+            </button>
+            <button id="copyBtn" type="button" class="secondary-btn">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+              <span data-text="copyBtn">Copier</span>
+            </button>
+            <button id="shareBtn" type="button" class="secondary-btn">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.59 13.51 6.83 3.98M15.41 6.51l-6.82 3.98"/></svg>
+              <span data-text="shareBtn">Partager</span>
+            </button>
+          </div>
+        </div>
+
+        <article id="previewPaper" class="paper-sheet" lang="fr" dir="ltr">
+          <div class="letter-header">
+            <div id="docSender" class="letter-sender"></div>
+            <div id="docPlaceDate" class="letter-place-date"></div>
+          </div>
+          <div id="docRecipient" class="letter-recipient" hidden></div>
+          <h1 id="docTitle" class="letter-title">ATTESTATION SUR L'HONNEUR</h1>
+          <p id="docSubject" class="letter-subject" hidden></p>
+          <div id="docBody" class="letter-body"></div>
+          <div id="docSignature" class="letter-signature">
+            <p id="docClosingDate"></p>
+            <p class="sig-label">Signature :</p>
+            <div class="sig-box" aria-hidden="true"></div>
+          </div>
+        </article>
+
+        <aside id="hostingChecklist" class="checklist-card" hidden>
+          <strong data-text="checklistTitle"></strong>
+          <ul>
+            <li data-text="checklistItem1"></li>
+            <li data-text="checklistItem2"></li>
+          </ul>
+        </aside>
+
+        <p id="disclaimerBox" class="disclaimer-note" data-text="disclaimerNote"></p>
+      </section>
+    </div>
+
+    <div class="mobile-dock">
+      <button id="mobilePrintBtn" type="button" class="primary-btn" data-text="printBtn">Imprimer / PDF</button>
+      <button id="mobileCopyBtn" type="button" class="secondary-btn" data-text="copyBtn">Copier</button>
+    </div>
+  </main>
+
+  <dialog aria-labelledby="guide">
+    <form method="dialog">
+      <h2 id="guide" data-text="help">Aide et paramètres</h2>
+      <button id="close" aria-label="Fermer">×</button>
+    </form>
+
+    <div class="dialog-setting">
+      <label for="language" data-text="language">Langue de l’interface</label>
+      <select id="language" aria-label="Langue de l’interface"></select>
+    </div>
+    <p class="region-badge" data-text="regionBadge"></p>
+
+    <h3 data-text="legalSectionTitle"></h3>
+    <p data-text="legalSectionBody"></p>
+
+    <p data-text="fixedVersion"></p>
+    <footer>
+      <p data-text="author"></p>
+      <div class="footer-links">
+        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=fr-cerfa-attestation&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Signaler un bug / suggestion / idée</a>
+        <details dir="ltr" lang="en"><summary>© 2026 TaiOne · MIT License</summary><pre>MIT License
+
+Copyright (c) 2026 TaiOne
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.</pre></details>
+      </div>
+    </footer>
+  </dialog>
+  <div id="toast" popover="manual" role="status" aria-live="polite"></div>
+<script>
+const RELEASE = 'v001';
+</script>
+<script>
+'use strict';
+
+// Category (A) region-locked app (FR): Beta UI provides French (fr) and English (en),
+// falling back safely to English for any other browser locale.
+const messages = {
+  "fr": {
+    "name": "Français",
+    "appTitle": "Attestation sur l'honneur",
+    "regionBadge": "FR · Modèles administratifs français",
+    "modeHonneur": "Attestation sur l'honneur",
+    "modeHebergement": "Attestation d'hébergement",
+    "tabEdit": "Formulaire",
+    "tabPreview": "Aperçu A4",
+    "presetLabel": "Modèle rapide",
+    "presetCustom": "Libre",
+    "presetCohabitation": "Vie commune",
+    "presetAddress": "Sans justificatif",
+    "presetLoss": "Perte de document",
+    "loadSample": "Exemple",
+    "clear": "Effacer",
+    "undo": "Annuler",
+    "clearedToast": "Formulaire effacé.",
+    "restoredToast": "Brouillon restauré.",
+    "sectionDeclarant": "Déclarant(e)",
+    "sectionHost": "Hébergeant(e)",
+    "sectionGuest": "Personne hébergée",
+    "sectionStatement": "Déclaration",
+    "sectionHostingDetails": "Détails de l'hébergement",
+    "sectionSignature": "Lieu et date",
+    "civility": "Civilité",
+    "civMme": "Mme",
+    "civM": "M.",
+    "fullName": "Prénom et NOM",
+    "fullNamePlaceholder": "Camille MARTIN",
+    "birthDate": "Date de naissance",
+    "birthPlace": "Lieu de naissance",
+    "birthPlacePlaceholder": "Lyon (69)",
+    "address": "Adresse complète",
+    "addressPlaceholder": "18 rue de la République",
+    "postalCode": "Code postal",
+    "postalCodePlaceholder": "69002",
+    "city": "Ville",
+    "cityPlaceholder": "Lyon",
+    "recipient": "Destinataire (facultatif)",
+    "recipientPlaceholder": "Préfecture, CAF, Banque…",
+    "subject": "Objet (facultatif)",
+    "subjectPlaceholder": "Attestation de situation",
+    "statement": "Texte de la déclaration",
+    "statementPlaceholder": "Décrivez les faits exacts que vous attestez sur l'honneur…",
+    "guestFullName": "Prénom et NOM de l'hébergé(e)",
+    "guestFullNamePlaceholder": "Lucas BERNARD",
+    "guestBirthDate": "Date de naissance",
+    "guestBirthPlace": "Lieu de naissance",
+    "guestBirthPlacePlaceholder": "Nantes (44)",
+    "hostingSince": "Hébergé(e) depuis le",
+    "hostingFreeNote": "L'hébergement est attesté « à titre gratuit », mention requise par les administrations françaises.",
+    "signedAt": "Fait à",
+    "signedAtPlaceholder": "Lyon",
+    "signedDate": "Le",
+    "previewTitle": "Aperçu du document",
+    "printBtn": "Imprimer / PDF",
+    "copyBtn": "Copier",
+    "shareBtn": "Partager",
+    "copiedToast": "Attestation copiée dans le presse-papiers.",
+    "copyFailedToast": "Impossible de copier automatiquement. Sélectionnez le texte dans l'aperçu.",
+    "sharedToast": "Prêt pour le partage.",
+    "checklistTitle": "Pièces généralement demandées avec une attestation d'hébergement :",
+    "checklistItem1": "Copie d'une pièce d'identité en cours de validité de l'hébergeant(e).",
+    "checklistItem2": "Justificatif de domicile de moins de 3 mois au nom de l'hébergeant(e) (facture d'eau, d'électricité, avis d'imposition…).",
+    "disclaimerNote": "Modèle indicatif généré 100 % localement — ne constitue pas un avis juridique officiel. Référence : article 441-7 du Code pénal et modèles Service-Public.fr (2026).",
+    "legalSectionTitle": "Cadre juridique, sources et confidentialité",
+    "legalSectionBody": "Cet outil est conçu uniquement pour les démarches administratives en France (FR). Vos saisies restent exclusivement sur votre appareil et ne sont jamais envoyées vers un serveur. Les modèles s'appuient sur la formulation officielle de Service-Public.fr et mentionnent l'article 441-7 du Code pénal (un an d'emprisonnement et 15 000 € d'amende en cas de fausse attestation). Document indicatif à relire avant signature ; ne remplace pas un conseil juridique.",
+    "errorRecovery": "Une erreur inattendue est survenue. Vous pouvez réinitialiser les données locales.",
+    "resetApp": "Réinitialiser",
+    "pastTitle": "Historique des versions",
+    "pastCurrent": "Version actuelle",
+    "pastHint": "Ouvrez une version fixe dans un nouvel onglet avec ses propres réglages ou téléchargez le fichier HTML. La version actuelle reste inchangée.",
+    "openPast": "Ouvrir",
+    "savePast": "Télécharger",
+    "pastAll": "Voir toutes les versions",
+    "pastLoading": "Chargement…",
+    "pastEmpty": "Aucune version antérieure disponible.",
+    "pastUnavailable": "Vérifiez votre connexion et rouvrez l’historique.",
+    "language": "Langue de l’interface",
+    "auto": "Automatique",
+    "help": "Aide et paramètres",
+    "close": "Fermer",
+    "installApple": "Dans Safari, touchez Partager → Sur l’écran d’accueil → Ajouter.",
+    "installAndroid": "Dans Chrome, ouvrez le menu ⋮, choisissez Installer ou Ajouter à l’écran d’accueil, puis suivez les instructions.",
+    "download": "Télécharger le fichier HTML hors ligne",
+    "browserUpdates": "Le navigateur recherche les mises à jour à chaque ouverture.",
+    "updates": "Pour mettre à jour l’application installée, choisissez « Rechercher et installer les mises à jour ». La mise à jour prendra effet à la prochaine ouverture.",
+    "downloadHelp": "Enregistre la version actuelle en HTML hors ligne sans mettre à jour l’application installée. Téléchargez à nouveau le fichier après la mise à jour.",
+    "fixedVersion": "Le fichier HTML ne se met jamais à jour automatiquement, même en ligne. Téléchargez-le à nouveau pour obtenir une version plus récente.",
+    "author": "TaiOne se prononce presque comme Taïwan. Si ces petits outils vous plaisent, j’espère qu’ils vous feront aimer Taïwan un peu plus.",
+    "feedback": "Signaler un bug / suggestion / idée",
+    "checkUpdate": "Rechercher et installer les mises à jour",
+    "checking": "Vérification…",
+    "latest": "La version est à jour.",
+    "updated": "La mise à jour s’appliquera à la prochaine ouverture.",
+    "updateFailed": "Échec de la mise à jour. Vérifiez la connexion et réessayez."
+  },
+  "en": {
+    "name": "English",
+    "appTitle": "French Sworn Statement",
+    "regionBadge": "FR · France administrative format only",
+    "modeHonneur": "Attestation sur l'honneur",
+    "modeHebergement": "Attestation d'hébergement",
+    "tabEdit": "Form",
+    "tabPreview": "A4 Preview",
+    "presetLabel": "Quick template",
+    "presetCustom": "Custom",
+    "presetCohabitation": "Cohabitation",
+    "presetAddress": "Proof of address",
+    "presetLoss": "Lost document",
+    "loadSample": "Sample",
+    "clear": "Clear",
+    "undo": "Undo",
+    "clearedToast": "Form cleared.",
+    "restoredToast": "Draft restored.",
+    "sectionDeclarant": "Declarant",
+    "sectionHost": "Host (Hébergeant)",
+    "sectionGuest": "Hosted person (Hébergé)",
+    "sectionStatement": "Sworn statement (in French)",
+    "sectionHostingDetails": "Accommodation details",
+    "sectionSignature": "Place and date",
+    "civility": "Title",
+    "civMme": "Mme",
+    "civM": "M.",
+    "fullName": "First & LAST name",
+    "fullNamePlaceholder": "Camille MARTIN",
+    "birthDate": "Date of birth",
+    "birthPlace": "Place of birth",
+    "birthPlacePlaceholder": "Lyon (69)",
+    "address": "Street address",
+    "addressPlaceholder": "18 rue de la République",
+    "postalCode": "Postal code",
+    "postalCodePlaceholder": "69002",
+    "city": "City",
+    "cityPlaceholder": "Lyon",
+    "recipient": "Recipient (optional)",
+    "recipientPlaceholder": "Préfecture, CAF, Bank…",
+    "subject": "Subject (optional, in French)",
+    "subjectPlaceholder": "Attestation de situation",
+    "statement": "Statement body (printed in French)",
+    "statementPlaceholder": "Write the exact statement you declare on your honour…",
+    "guestFullName": "Hosted person's First & LAST name",
+    "guestFullNamePlaceholder": "Lucas BERNARD",
+    "guestBirthDate": "Date of birth",
+    "guestBirthPlace": "Place of birth",
+    "guestBirthPlacePlaceholder": "Nantes (44)",
+    "hostingSince": "Hosted since",
+    "hostingFreeNote": "Generated wording includes « à titre gratuit » (free of charge), required by French authorities.",
+    "signedAt": "Signed in (City)",
+    "signedAtPlaceholder": "Lyon",
+    "signedDate": "Date",
+    "previewTitle": "Document preview (French)",
+    "printBtn": "Print / PDF",
+    "copyBtn": "Copy text",
+    "shareBtn": "Share",
+    "copiedToast": "Attestation copied to clipboard.",
+    "copyFailedToast": "Auto-copy unavailable. Please select and copy text from the preview.",
+    "sharedToast": "Ready to share.",
+    "checklistTitle": "Usually requested alongside an Attestation d'hébergement:",
+    "checklistItem1": "Copy of the host's valid ID (carte d'identité, passeport, or titre de séjour).",
+    "checklistItem2": "Host's proof of address under 3 months old (utility bill, tax notice, etc.).",
+    "disclaimerNote": "Local draft reference only — not official legal advice. Based on Article 441-7 of the French Penal Code and Service-Public.fr templates (2026).",
+    "legalSectionTitle": "Legal notice, sources & privacy",
+    "legalSectionBody": "Built exclusively for French administrative procedures (FR). All entries stay locally in your browser with zero server upload. Templates follow Service-Public.fr wording and include Article 441-7 of the Code pénal (1 year imprisonment and €15,000 fine for false statements). Reference draft only — review carefully before signing; not legal advice.",
+    "errorRecovery": "An unexpected error occurred. You can reset local draft storage.",
+    "resetApp": "Reset",
+    "pastTitle": "Version history",
+    "pastCurrent": "Current version",
+    "pastHint": "Open a fixed version in a new tab with separate settings, or download its HTML file. Your current app stays unchanged.",
+    "openPast": "Open",
+    "savePast": "Download",
+    "pastAll": "Show all versions",
+    "pastLoading": "Loading…",
+    "pastEmpty": "No earlier versions available.",
+    "pastUnavailable": "Connect to the internet and reopen version history to retry.",
+    "language": "Interface language",
+    "auto": "Automatic",
+    "help": "Help & settings",
+    "close": "Close",
+    "installApple": "In Safari, tap Share → Add to Home Screen → Add.",
+    "installAndroid": "In Chrome, open the ⋮ menu and choose Install or Add to Home screen. Follow the prompts.",
+    "download": "Download offline HTML",
+    "browserUpdates": "Your browser checks for updates when you open this page.",
+    "updates": "To update this installed app, select “Check for updates and install”. The new version takes effect next time you open it.",
+    "downloadHelp": "Save the current version as an offline HTML file. This does not update the installed app. Download again for a newer version.",
+    "fixedVersion": "The HTML file never updates itself, even online. Download it again for a newer version.",
+    "author": "TaiOne sounds like Taiwan. If these little tools make your day a bit easier, I hope they’ll bring Taiwan a little closer to your heart.",
+    "feedback": "Report issue / suggestion / wish",
+    "checkUpdate": "Check for updates and install",
+    "checking": "Checking…",
+    "latest": "Already up to date.",
+    "updated": "Update saved. It will apply next time you open the app.",
+    "updateFailed": "Update failed. Try again when online."
+  }
+};
+
+function matchLanguage(tag) {
+  if (!tag) return;
+  const [base] = tag.toLowerCase().replaceAll('_', '-').split('-');
+  if (Object.hasOwn(messages, base)) return base;
+}
+
+function detectLanguage(preferences, language) {
+  const primary = preferences?.[0] || language;
+  return matchLanguage(primary) || 'en';
+}
+
+if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, detectLanguage };
+</script>
+<script>
+'use strict';
+
+const el = id => document.getElementById(id);
+const langStorageKey = 'fr-cerfa-attestation.language';
+const draftStorageKey = 'fr-cerfa-attestation.draft.v1';
+const language = el('language');
+const dialog = document.querySelector('dialog');
+const toast = el('toast');
+let toastTimer = 0;
+
+function hideToast() {
+  clearTimeout(toastTimer);
+  toast.classList.remove('show', 'interactive');
+  if (typeof toast.hidePopover === 'function') {
+    try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
+  }
+}
+
+function showToast(message, durationMs = 1800, action = null) {
+  if (!toast) return;
+  hideToast();
+  toast.replaceChildren();
+  const msgSpan = document.createElement('span');
+  msgSpan.textContent = String(message ?? '');
+  toast.append(msgSpan);
+  if (action && typeof action.onClick === 'function') {
+    toast.classList.add('interactive');
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'toast-undo';
+    btn.textContent = action.label;
+    btn.onclick = () => {
+      hideToast();
+      action.onClick();
+    };
+    toast.append(btn);
+  }
+  if (typeof toast.showPopover === 'function') {
+    try { toast.showPopover(); } catch {}
+  }
+  toast.classList.add('show');
+  toastTimer = setTimeout(hideToast, durationMs);
+}
+
+// Global error escape hatch (robustness baseline)
+function showErrorBanner() {
+  const banner = el('errorBanner');
+  if (banner) banner.hidden = false;
+}
+window.addEventListener('error', showErrorBanner);
+window.addEventListener('unhandledrejection', showErrorBanner);
+
+let choice = matchLanguage(new URLSearchParams(location.search).get('lang'));
+try { choice ||= matchLanguage(localStorage.getItem(langStorageKey)); } catch {}
+el('version').textContent = RELEASE + ' · Beta';
+language.add(new Option('', 'auto'));
+for (const [code, text] of Object.entries(messages)) language.add(new Option(text.name, code));
+
+function currentLang() {
+  return choice || detectLanguage(navigator.languages, navigator.language);
+}
+
+function translate() {
+  const code = currentLang();
+  const t = messages[code] || messages.en;
+  document.documentElement.lang = code;
+  document.documentElement.dir = 'ltr';
+  document.title = t.appTitle;
+  language.options[0].textContent = t.auto;
+  language.value = choice || 'auto';
+  for (const id of ['language', 'help', 'close']) el(id).setAttribute('aria-label', t[id]);
+  for (const node of document.querySelectorAll('[data-text]')) {
+    const val = t[node.dataset.text];
+    if (val !== undefined) node.textContent = val;
+  }
+  const placeholderMap = {
+    fullName: 'fullNamePlaceholder',
+    birthPlace: 'birthPlacePlaceholder',
+    address: 'addressPlaceholder',
+    postalCode: 'postalCodePlaceholder',
+    city: 'cityPlaceholder',
+    recipient: 'recipientPlaceholder',
+    subject: 'subjectPlaceholder',
+    statement: 'statementPlaceholder',
+    guestName: 'guestFullNamePlaceholder',
+    guestBirthPlace: 'guestBirthPlacePlaceholder',
+    signedAt: 'signedAtPlaceholder'
+  };
+  for (const [id, key] of Object.entries(placeholderMap)) {
+    const input = el(id);
+    if (input && t[key]) input.placeholder = t[key];
+  }
+  const fb = el('feedback');
+  if (fb) {
+    const ver = typeof RELEASE === 'string' ? RELEASE : '';
+    const params = new URLSearchParams({ app: 'fr-cerfa-attestation', v: ver, lang: code });
+    fb.setAttribute('href', 'https://peterkuo.github.io/webApps/feedback/?' + params.toString());
+  }
+  renderDocument();
+}
+
+language.onchange = () => {
+  choice = matchLanguage(language.value);
+  try {
+    if (choice) localStorage.setItem(langStorageKey, choice);
+    else localStorage.removeItem(langStorageKey);
+  } catch {}
+  if (location.protocol !== 'file:') {
+    const url = new URL(location.href);
+    url.searchParams.delete('lang');
+    history.replaceState(null, '', url);
+  }
+  translate();
+};
+window.addEventListener('languagechange', () => { if (!choice) translate(); });
+el('help').onclick = () => dialog.showModal();
+
+// --- Attestation Maker State & French Templates ---
+
+const PRESETS = {
+  custom: { subject: '', statement: '' },
+  cohabitation: {
+    subject: 'Attestation de vie commune',
+    statement: 'Vivre maritalement (en union libre / concubinage) de façon stable et continue avec [Prénom NOM du/de la conjoint(e)], né(e) le [JJ/MM/AAAA] à [Lieu de naissance], à l’adresse indiquée ci-dessus depuis le [JJ/MM/AAAA].'
+  },
+  address: {
+    subject: 'Attestation de domicile',
+    statement: 'Résider de manière effective et permanente à l’adresse mentionnée ci-dessus, et ne pas disposer à ce jour de facture de fluide ou de quittance de loyer établie à mon nom propre.'
+  },
+  loss: {
+    subject: 'Attestation sur l’honneur de perte de document',
+    statement: 'Avoir égaré mon document [préciser la nature et le numéro du document] le [JJ/MM/AAAA] aux environs de [lieu], et m’engager à le restituer sans délai s’il venait à être retrouvé.'
+  }
+};
+
+function todayIso() {
+  const d = new Date();
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
+}
+
+function emptyDraft() {
+  return {
+    schemaVersion: 1,
+    mode: 'honneur',
+    preset: 'custom',
+    civility: 'Mme',
+    fullName: '',
+    birthDate: '',
+    birthPlace: '',
+    address: '',
+    postalCode: '',
+    city: '',
+    recipient: '',
+    subject: '',
+    statement: '',
+    guestCivility: 'M.',
+    guestName: '',
+    guestBirthDate: '',
+    guestBirthPlace: '',
+    hostingSince: '',
+    signedAt: '',
+    signedDate: todayIso()
+  };
+}
+
+function sanitizeDraft(raw) {
+  const base = emptyDraft();
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return base;
+  base.mode = raw.mode === 'hebergement' ? 'hebergement' : 'honneur';
+  base.preset = Object.hasOwn(PRESETS, raw.preset) ? raw.preset : 'custom';
+  base.civility = raw.civility === 'M.' ? 'M.' : 'Mme';
+  base.guestCivility = raw.guestCivility === 'Mme' ? 'Mme' : 'M.';
+  const textKeys = [
+    'fullName', 'birthDate', 'birthPlace', 'address', 'postalCode', 'city',
+    'recipient', 'subject', 'statement', 'guestName', 'guestBirthDate',
+    'guestBirthPlace', 'hostingSince', 'signedAt', 'signedDate'
+  ];
+  for (const key of textKeys) {
+    if (typeof raw[key] === 'string') base[key] = raw[key].slice(0, 2000);
+  }
+  if (!base.signedDate) base.signedDate = todayIso();
+  return base;
+}
+
+function loadDraft() {
+  try {
+    const raw = localStorage.getItem(draftStorageKey);
+    if (!raw) return emptyDraft();
+    return sanitizeDraft(JSON.parse(raw));
+  } catch {
+    return emptyDraft();
+  }
+}
+
+let state = loadDraft();
+let mobileView = 'edit';
+let undoSnapshot = null;
+
+function saveDraft() {
+  try {
+    localStorage.setItem(draftStorageKey, JSON.stringify(state));
+  } catch {}
+}
+
+function hasDraftContent() {
+  return Boolean(
+    state.fullName.trim() || state.address.trim() || state.statement.trim() || state.guestName.trim()
+  );
+}
+
+// Used by site.js so installed PWA does not reload while typing.
+window.hasDraftContent = hasDraftContent;
+
+const FR_MONTHS = [
+  'janvier', 'février', 'mars', 'avril', 'mai', 'juin',
+  'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'
+];
+
+function formatFrenchDate(iso) {
+  if (!iso || !/^\d{4}-\d{2}-\d{2}$/.test(iso)) return '';
+  const [y, m, d] = iso.split('-').map(Number);
+  const month = FR_MONTHS[m - 1];
+  if (!month || d < 1 || d > 31) return '';
+  const dayLabel = d === 1 ? '1er' : String(d);
+  return `${dayLabel} ${month} ${y}`;
+}
+
+function appendSpanOrPlaceholder(parent, value, placeholder) {
+  const clean = (value || '').trim();
+  if (clean) {
+    parent.append(document.createTextNode(clean));
+  } else {
+    const span = document.createElement('span');
+    span.className = 'letter-placeholder';
+    span.textContent = `[${placeholder}]`;
+    parent.append(span);
+  }
+}
+
+function buildPlainText() {
+  const isHeb = state.mode === 'hebergement';
+  const name = state.fullName.trim() || '[Prénom NOM]';
+  const birthDate = formatFrenchDate(state.birthDate) || '[date de naissance]';
+  const birthPlace = state.birthPlace.trim() || '[lieu de naissance]';
+  const addr = state.address.trim() || '[adresse]';
+  const cpCity = [state.postalCode.trim(), state.city.trim()].filter(Boolean).join(' ') || '[Code postal Ville]';
+  const fullAddr = `${addr}, ${cpCity}`;
+  const place = (state.signedAt.trim() || state.city.trim()) || '[Ville]';
+  const signedDate = formatFrenchDate(state.signedDate) || '[date]';
+
+  const lines = [];
+  lines.push(`${state.civility} ${name}`);
+  lines.push(addr);
+  lines.push(cpCity);
+  lines.push('');
+  lines.push(`Fait à ${place}, le ${signedDate}`);
+  if (!isHeb && state.recipient.trim()) {
+    lines.push('');
+    lines.push(`À l’attention de : ${state.recipient.trim()}`);
+  }
+  lines.push('');
+  lines.push(isHeb ? "ATTESTATION D'HÉBERGEMENT" : "ATTESTATION SUR L'HONNEUR");
+  if (!isHeb && state.subject.trim()) {
+    lines.push('');
+    lines.push(`Objet : ${state.subject.trim()}`);
+  }
+  lines.push('');
+  if (isHeb) {
+    const gName = state.guestName.trim() || '[Prénom NOM de l’hébergé(e)]';
+    const gBirthDate = formatFrenchDate(state.guestBirthDate) || '[date de naissance]';
+    const gBirthPlace = state.guestBirthPlace.trim() || '[lieu de naissance]';
+    const since = formatFrenchDate(state.hostingSince) || '[date de début]';
+    lines.push(`Je soussigné(e) ${state.civility} ${name}, né(e) le ${birthDate} à ${birthPlace}, demeurant au ${fullAddr},`);
+    lines.push('');
+    lines.push(`atteste sur l’honneur héberger à mon domicile ci-dessus mentionné, à titre gratuit : ${state.guestCivility} ${gName}, né(e) le ${gBirthDate} à ${gBirthPlace}, et ce depuis le ${since}.`);
+  } else {
+    const body = state.statement.trim() || '[Texte de la déclaration sur l’honneur]';
+    lines.push(`Je soussigné(e) ${state.civility} ${name}, né(e) le ${birthDate} à ${birthPlace}, demeurant au ${fullAddr},`);
+    lines.push('');
+    lines.push(`déclare sur l’honneur : ${body}`);
+  }
+  lines.push('');
+  lines.push('J’ai connaissance des sanctions pénales encourues par l’auteur d’une fausse attestation (article 441-7 du Code pénal : un an d’emprisonnement et 15 000 euros d’amende).');
+  lines.push('');
+  lines.push('Fait pour servir et valoir ce que de droit.');
+  lines.push('');
+  lines.push(`Fait à ${place}, le ${signedDate}`);
+  lines.push('');
+  lines.push('Signature :');
+  return lines.join('\n');
+}
+
+function updateCompletionStatus() {
+  const pill = el('completionStatus');
+  if (!pill) return;
+  const required = state.mode === 'hebergement'
+    ? [state.fullName, state.birthDate, state.address, state.city, state.guestName, state.hostingSince]
+    : [state.fullName, state.birthDate, state.address, state.city, state.statement, state.signedDate];
+  const filled = required.filter(v => String(v || '').trim().length > 0).length;
+  pill.textContent = `${filled} / ${required.length}`;
+  pill.classList.toggle('ready', filled === required.length);
+}
+
+function renderDocument() {
+  const isHeb = state.mode === 'hebergement';
+  const t = messages[currentLang()] || messages.en;
+
+  el('modeHonneur').setAttribute('aria-pressed', String(!isHeb));
+  el('modeHebergement').setAttribute('aria-pressed', String(isHeb));
+  el('honneurFields').hidden = isHeb;
+  el('hebergementFields').hidden = !isHeb;
+  el('presetGroup').hidden = isHeb;
+  el('hostingChecklist').hidden = !isHeb;
+  el('declarantLegend').textContent = isHeb ? t.sectionHost : t.sectionDeclarant;
+
+  const sender = el('docSender');
+  sender.replaceChildren();
+  sender.append(document.createTextNode(state.civility + ' '));
+  appendSpanOrPlaceholder(sender, state.fullName, 'Prénom NOM');
+  sender.append(document.createElement('br'));
+  appendSpanOrPlaceholder(sender, state.address, 'Adresse');
+  sender.append(document.createElement('br'));
+  const cpCity = [state.postalCode.trim(), state.city.trim()].filter(Boolean).join(' ');
+  appendSpanOrPlaceholder(sender, cpCity, 'Code postal Ville');
+
+  const place = state.signedAt.trim() || state.city.trim();
+  const dateText = formatFrenchDate(state.signedDate);
+  const placeDate = el('docPlaceDate');
+  placeDate.replaceChildren();
+  placeDate.append(document.createTextNode('Fait à '));
+  appendSpanOrPlaceholder(placeDate, place, 'Ville');
+  placeDate.append(document.createTextNode(', le '));
+  appendSpanOrPlaceholder(placeDate, dateText, 'date');
+
+  const recipientEl = el('docRecipient');
+  if (!isHeb && state.recipient.trim()) {
+    recipientEl.hidden = false;
+    recipientEl.textContent = 'À l’attention de :\n' + state.recipient.trim();
+  } else {
+    recipientEl.hidden = true;
+    recipientEl.textContent = '';
+  }
+
+  el('docTitle').textContent = isHeb ? "ATTESTATION D'HÉBERGEMENT" : "ATTESTATION SUR L'HONNEUR";
+
+  const subjectEl = el('docSubject');
+  if (!isHeb && state.subject.trim()) {
+    subjectEl.hidden = false;
+    subjectEl.textContent = 'Objet : ' + state.subject.trim();
+  } else {
+    subjectEl.hidden = true;
+    subjectEl.textContent = '';
+  }
+
+  const body = el('docBody');
+  body.replaceChildren();
+
+  const intro = document.createElement('p');
+  intro.append(document.createTextNode(`Je soussigné(e) ${state.civility} `));
+  appendSpanOrPlaceholder(intro, state.fullName, 'Prénom NOM');
+  intro.append(document.createTextNode(', né(e) le '));
+  appendSpanOrPlaceholder(intro, formatFrenchDate(state.birthDate), 'date de naissance');
+  intro.append(document.createTextNode(' à '));
+  appendSpanOrPlaceholder(intro, state.birthPlace, 'lieu de naissance');
+  intro.append(document.createTextNode(', demeurant au '));
+  appendSpanOrPlaceholder(intro, state.address, 'adresse');
+  intro.append(document.createTextNode(', '));
+  appendSpanOrPlaceholder(intro, cpCity, 'Code postal Ville');
+  intro.append(document.createTextNode(','));
+  body.append(intro);
+
+  const mainPara = document.createElement('p');
+  if (isHeb) {
+    mainPara.append(document.createTextNode(`atteste sur l’honneur héberger à mon domicile ci-dessus mentionné, à titre gratuit : ${state.guestCivility} `));
+    appendSpanOrPlaceholder(mainPara, state.guestName, 'Prénom NOM de l’hébergé(e)');
+    mainPara.append(document.createTextNode(', né(e) le '));
+    appendSpanOrPlaceholder(mainPara, formatFrenchDate(state.guestBirthDate), 'date de naissance');
+    mainPara.append(document.createTextNode(' à '));
+    appendSpanOrPlaceholder(mainPara, state.guestBirthPlace, 'lieu de naissance');
+    mainPara.append(document.createTextNode(', et ce depuis le '));
+    appendSpanOrPlaceholder(mainPara, formatFrenchDate(state.hostingSince), 'date de début');
+    mainPara.append(document.createTextNode('.'));
+  } else {
+    mainPara.append(document.createTextNode('déclare sur l’honneur : '));
+    appendSpanOrPlaceholder(mainPara, state.statement, 'Texte de la déclaration');
+  }
+  body.append(mainPara);
+
+  const penal = document.createElement('p');
+  penal.className = 'letter-penal';
+  penal.textContent = 'J’ai connaissance des sanctions pénales encourues par l’auteur d’une fausse attestation (article 441-7 du Code pénal : un an d’emprisonnement et 15 000 euros d’amende).';
+  body.append(penal);
+
+  const closing = document.createElement('p');
+  closing.textContent = 'Fait pour servir et valoir ce que de droit.';
+  body.append(closing);
+
+  const closingDate = el('docClosingDate');
+  closingDate.replaceChildren();
+  closingDate.append(document.createTextNode('Fait à '));
+  appendSpanOrPlaceholder(closingDate, place, 'Ville');
+  closingDate.append(document.createTextNode(', le '));
+  appendSpanOrPlaceholder(closingDate, dateText, 'date');
+
+  updateCompletionStatus();
+}
+
+function syncInputsFromState() {
+  const fields = [
+    'civility', 'fullName', 'birthDate', 'birthPlace', 'address', 'postalCode', 'city',
+    'recipient', 'subject', 'statement', 'guestCivility', 'guestName',
+    'guestBirthDate', 'guestBirthPlace', 'hostingSince', 'signedAt', 'signedDate'
+  ];
+  for (const id of fields) {
+    const node = el(id);
+    if (node) node.value = state[id] ?? '';
+  }
+  el('presetSelect').value = state.preset || 'custom';
+}
+
+function bindField(id, prop) {
+  const node = el(id);
+  if (!node) return;
+  const eventName = node.tagName === 'SELECT' ? 'change' : 'input';
+  node.addEventListener(eventName, () => {
+    state[prop] = node.value;
+    if (prop === 'subject' || prop === 'statement') {
+      state.preset = 'custom';
+      el('presetSelect').value = 'custom';
+    }
+    saveDraft();
+    renderDocument();
+  });
+}
+
+[
+  ['civility', 'civility'],
+  ['fullName', 'fullName'],
+  ['birthDate', 'birthDate'],
+  ['birthPlace', 'birthPlace'],
+  ['address', 'address'],
+  ['postalCode', 'postalCode'],
+  ['city', 'city'],
+  ['recipient', 'recipient'],
+  ['subject', 'subject'],
+  ['statement', 'statement'],
+  ['guestCivility', 'guestCivility'],
+  ['guestName', 'guestName'],
+  ['guestBirthDate', 'guestBirthDate'],
+  ['guestBirthPlace', 'guestBirthPlace'],
+  ['hostingSince', 'hostingSince'],
+  ['signedAt', 'signedAt'],
+  ['signedDate', 'signedDate']
+].forEach(([id, prop]) => bindField(id, prop));
+
+function setMode(mode) {
+  state.mode = mode === 'hebergement' ? 'hebergement' : 'honneur';
+  saveDraft();
+  renderDocument();
+}
+
+el('modeHonneur').onclick = () => setMode('honneur');
+el('modeHebergement').onclick = () => setMode('hebergement');
+
+el('presetSelect').onchange = () => {
+  const key = el('presetSelect').value;
+  const preset = PRESETS[key];
+  if (!preset) return;
+  state.preset = key;
+  if (key !== 'custom') {
+    state.subject = preset.subject;
+    state.statement = preset.statement;
+    el('subject').value = state.subject;
+    el('statement').value = state.statement;
+  }
+  saveDraft();
+  renderDocument();
+};
+
+el('sampleBtn').onclick = () => {
+  state.civility = 'Mme';
+  state.fullName = 'Camille MARTIN';
+  state.birthDate = '1992-05-14';
+  state.birthPlace = 'Lyon (69)';
+  state.address = '18 rue de la République';
+  state.postalCode = '69002';
+  state.city = 'Lyon';
+  state.signedAt = 'Lyon';
+  state.signedDate = todayIso();
+  if (state.mode === 'hebergement') {
+    state.guestCivility = 'M.';
+    state.guestName = 'Lucas BERNARD';
+    state.guestBirthDate = '1994-11-03';
+    state.guestBirthPlace = 'Nantes (44)';
+    state.hostingSince = '2025-09-01';
+  } else {
+    state.recipient = 'Préfecture du Rhône';
+    state.preset = 'cohabitation';
+    state.subject = PRESETS.cohabitation.subject;
+    state.statement = 'Vivre maritalement de façon stable et continue avec M. Lucas BERNARD, né le 3 novembre 1994 à Nantes (44), à l’adresse indiquée ci-dessus depuis le 1er septembre 2025.';
+  }
+  syncInputsFromState();
+  saveDraft();
+  renderDocument();
+};
+
+el('clearBtn').onclick = () => {
+  const t = messages[currentLang()] || messages.en;
+  undoSnapshot = { ...state };
+  const mode = state.mode;
+  state = emptyDraft();
+  state.mode = mode;
+  syncInputsFromState();
+  saveDraft();
+  renderDocument();
+  showToast(t.clearedToast, 4500, {
+    label: t.undo,
+    onClick() {
+      if (!undoSnapshot) return;
+      state = sanitizeDraft(undoSnapshot);
+      undoSnapshot = null;
+      syncInputsFromState();
+      saveDraft();
+      renderDocument();
+      showToast((messages[currentLang()] || messages.en).restoredToast, 1800);
+    }
+  });
+};
+
+function setMobileView(view) {
+  mobileView = view === 'preview' ? 'preview' : 'edit';
+  document.querySelector('.workspace').dataset.view = mobileView;
+  el('tabEdit').setAttribute('aria-pressed', String(mobileView === 'edit'));
+  el('tabPreview').setAttribute('aria-pressed', String(mobileView === 'preview'));
+}
+
+el('tabEdit').onclick = () => setMobileView('edit');
+el('tabPreview').onclick = () => setMobileView('preview');
+
+function triggerPrint() {
+  if (typeof window.print === 'function') window.print();
+}
+
+async function copyAttestation() {
+  const t = messages[currentLang()] || messages.en;
+  const text = buildPlainText();
+  try {
+    if (navigator.clipboard?.writeText) {
+      await navigator.clipboard.writeText(text);
+      showToast(t.copiedToast);
+      return;
+    }
+  } catch {}
+  try {
+    const area = document.createElement('textarea');
+    area.value = text;
+    area.setAttribute('readonly', '');
+    area.style.position = 'fixed';
+    area.style.opacity = '0';
+    document.body.append(area);
+    area.select();
+    const ok = document.execCommand('copy');
+    area.remove();
+    showToast(ok ? t.copiedToast : t.copyFailedToast, ok ? 1800 : 2800);
+  } catch {
+    showToast(t.copyFailedToast, 2800);
+  }
+}
+
+async function shareAttestation() {
+  const t = messages[currentLang()] || messages.en;
+  const isHeb = state.mode === 'hebergement';
+  const title = isHeb ? "Attestation d'hébergement" : "Attestation sur l'honneur";
+  const shareText = hasDraftContent()
+    ? buildPlainText()
+    : `${t.appTitle} — ${t.regionBadge}\nhttps://peterkuo.github.io/fr-cerfa-attestation/`;
+
+  if (navigator.share) {
+    try {
+      await navigator.share({ title, text: shareText });
+      showToast(t.sharedToast);
+      return;
+    } catch (err) {
+      if (err?.name === 'AbortError') return;
+    }
+  }
+  await copyAttestation();
+}
+
+el('printBtn').onclick = triggerPrint;
+el('mobilePrintBtn').onclick = triggerPrint;
+el('copyBtn').onclick = copyAttestation;
+el('mobileCopyBtn').onclick = copyAttestation;
+el('shareBtn').onclick = shareAttestation;
+
+el('resetAppBtn').onclick = () => {
+  try { localStorage.removeItem(draftStorageKey); } catch {}
+  state = emptyDraft();
+  syncInputsFromState();
+  renderDocument();
+  el('errorBanner').hidden = true;
+};
+
+document.addEventListener('keydown', event => {
+  if (event.key === '?' && !event.ctrlKey && !event.metaKey && !event.altKey) {
+    const tag = document.activeElement?.tagName;
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+    if (!dialog.open) {
+      event.preventDefault();
+      dialog.showModal();
+    }
+  }
+});
+
+syncInputsFromState();
+translate();
+</script>
+</body>
+</html>

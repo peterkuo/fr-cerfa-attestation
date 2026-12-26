@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="author" content="TaiOne">
+  <meta name="theme-color" content="#243b55">
+  <meta name="description" content="Generates clean print-ready French Attestation sur l'honneur and Attestation d'hébergement documents locally with zero personal data upload.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Attestation sur l'honneur — French Sworn Statement (FR)">
+  <meta property="og:description" content="Print-ready French Attestation sur l'honneur &amp; Attestation d'hébergement generator. 100% local, offline-ready, zero upload.">
+  <title>Attestation sur l'honneur</title>
+  <!-- web:head -->
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icons/app-192.png">
+  <link rel="apple-touch-icon" href="./icons/app-180.png">
+  <link rel="stylesheet" href="./style.css">
+  <script defer src="./version.js"></script>
+  <script defer src="./locales.js"></script>
+  <script defer src="./app.js"></script>
+  <script defer src="./site.js"></script>
+  <script defer src="./download.js"></script>
+  <script defer src="./versions.js"></script>
+  <!-- /web:head -->
+</head>
+<body>
+  <main>
+    <header class="topbar">
+      <div class="title-group">
+        <strong id="appTitle">Attestation sur l'honneur</strong>
+        <span class="meta-inline" dir="ltr">
+          <small id="version"></small>
+          <small id="authorTag">by TaiOne</small>
+        </span>
+      </div>
+      <button id="help" type="button" aria-label="Aide et paramètres" aria-haspopup="dialog">?</button>
+    </header>
+
+    <div id="errorBanner" class="error-banner" role="alert" hidden>
+      <span data-text="errorRecovery"></span>
+      <button id="resetAppBtn" type="button" data-text="resetApp">Réinitialiser</button>
+    </div>
+
+    <div class="mode-bar" role="group" aria-label="Type de document">
+      <button id="modeHonneur" type="button" class="mode-btn" aria-pressed="true" data-text="modeHonneur">Attestation sur l'honneur</button>
+      <button id="modeHebergement" type="button" class="mode-btn" aria-pressed="false" data-text="modeHebergement">Attestation d'hébergement</button>
+    </div>
+
+    <nav class="mobile-tabs" aria-label="Vue">
+      <button id="tabEdit" type="button" class="tab-btn" aria-pressed="true" data-text="tabEdit">Formulaire</button>
+      <button id="tabPreview" type="button" class="tab-btn" aria-pressed="false" data-text="tabPreview">Aperçu A4</button>
+    </nav>
+
+    <div class="workspace" data-view="edit">
+      <section id="editorPanel" class="editor-panel" aria-label="Formulaire">
+        <div class="editor-toolbar">
+          <label id="presetGroup" class="preset-wrap">
+            <span data-text="presetLabel">Modèle rapide</span>
+            <select id="presetSelect" aria-label="Modèle rapide">
+              <option value="custom" data-text="presetCustom">Libre</option>
+              <option value="cohabitation" data-text="presetCohabitation">Vie commune</option>
+              <option value="address" data-text="presetAddress">Sans justificatif</option>
+              <option value="loss" data-text="presetLoss">Perte de document</option>
+            </select>
+          </label>
+          <div class="toolbar-actions">
+            <button id="sampleBtn" type="button" class="ghost-btn" data-text="loadSample">Exemple</button>
+            <button id="clearBtn" type="button" class="ghost-btn danger-text" data-text="clear">Effacer</button>
+          </div>
+        </div>
+
+        <fieldset class="form-group">
+          <legend id="declarantLegend" data-text="sectionDeclarant">Déclarant(e)</legend>
+          <div class="field-row field-row-name">
+            <label class="field field-civ">
+              <span data-text="civility">Civilité</span>
+              <select id="civility">
+                <option value="Mme" data-text="civMme">Mme</option>
+                <option value="M." data-text="civM">M.</option>
+              </select>
+            </label>
+            <label class="field field-grow">
+              <span data-text="fullName">Prénom et NOM</span>
+              <input id="fullName" type="text" autocomplete="name" placeholder="Camille MARTIN">
+            </label>
+          </div>
+          <div class="field-row">
+            <label class="field">
+              <span data-text="birthDate">Date de naissance</span>
+              <input id="birthDate" type="date">
+            </label>
+            <label class="field field-grow">
+              <span data-text="birthPlace">Lieu de naissance</span>
+              <input id="birthPlace" type="text" placeholder="Lyon (69)">
+            </label>
+          </div>
+          <label class="field">
+            <span data-text="address">Adresse complète</span>
+            <input id="address" type="text" autocomplete="street-address" placeholder="18 rue de la République">
+          </label>
+          <div class="field-row">
+            <label class="field field-postal">
+              <span data-text="postalCode">Code postal</span>
+              <input id="postalCode" type="text" inputmode="numeric" maxlength="10" autocomplete="postal-code" placeholder="69002">
+            </label>
+            <label class="field field-grow">
+              <span data-text="city">Ville</span>
+              <input id="city" type="text" autocomplete="address-level2" placeholder="Lyon">
+            </label>
+          </div>
+        </fieldset>
+
+        <fieldset id="honneurFields" class="form-group">
+          <legend data-text="sectionStatement">Déclaration</legend>
+          <div class="field-row">
+            <label class="field field-grow">
+              <span data-text="recipient">Destinataire (facultatif)</span>
+              <input id="recipient" type="text" placeholder="Préfecture, CAF, Banque…">
+            </label>
+            <label class="field field-grow">
+              <span data-text="subject">Objet (facultatif)</span>
+              <input id="subject" type="text" placeholder="Attestation de situation">
+            </label>
+          </div>
+          <label class="field">
+            <span data-text="statement">Texte de la déclaration</span>
+            <textarea id="statement" rows="5" placeholder="Décrivez les faits exacts que vous attestez sur l'honneur…"></textarea>
+          </label>
+        </fieldset>
+
+        <fieldset id="hebergementFields" class="form-group" hidden>
+          <legend data-text="sectionGuest">Personne hébergée</legend>
+          <div class="field-row field-row-name">
+            <label class="field field-civ">
+              <span data-text="civility">Civilité</span>
+              <select id="guestCivility">
+                <option value="Mme" data-text="civMme">Mme</option>
+                <option value="M." data-text="civM">M.</option>
+              </select>
+            </label>
+            <label class="field field-grow">
+              <span data-text="guestFullName">Prénom et NOM de l'hébergé(e)</span>
+              <input id="guestName" type="text" placeholder="Lucas BERNARD">
+            </label>
+          </div>
+          <div class="field-row">
+            <label class="field">
+              <span data-text="guestBirthDate">Date de naissance</span>
+              <input id="guestBirthDate" type="date">
+            </label>
+            <label class="field field-grow">
+              <span data-text="guestBirthPlace">Lieu de naissance</span>
+              <input id="guestBirthPlace" type="text" placeholder="Nantes (44)">
+            </label>
+          </div>
+          <div class="field-row">
+            <label class="field">
+              <span data-text="hostingSince">Hébergé(e) depuis le</span>
+              <input id="hostingSince" type="date">
+            </label>
+          </div>
+          <p class="field-note" data-text="hostingFreeNote"></p>
+        </fieldset>
+
+        <fieldset class="form-group">
+          <legend data-text="sectionSignature">Lieu et date</legend>
+          <div class="field-row">
+            <label class="field field-grow">
+              <span data-text="signedAt">Fait à</span>
+              <input id="signedAt" type="text" placeholder="Lyon">
+            </label>
+            <label class="field">
+              <span data-text="signedDate">Le</span>
+              <input id="signedDate" type="date">
+            </label>
+          </div>
+        </fieldset>
+      </section>
+
+      <section id="previewPanel" class="preview-panel" aria-label="Aperçu">
+        <div class="preview-toolbar">
+          <div class="preview-meta">
+            <span class="preview-label" data-text="previewTitle">Aperçu du document</span>
+            <span id="completionStatus" class="completion-pill" dir="ltr">0 / 6</span>
+          </div>
+          <div class="preview-actions">
+            <button id="printBtn" type="button" class="primary-btn">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+              <span data-text="printBtn">Imprimer / PDF</span>
+            </button>
+            <button id="copyBtn" type="button" class="secondary-btn">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+              <span data-text="copyBtn">Copier</span>
+            </button>
+            <button id="shareBtn" type="button" class="secondary-btn">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.59 13.51 6.83 3.98M15.41 6.51l-6.82 3.98"/></svg>
+              <span data-text="shareBtn">Partager</span>
+            </button>
+          </div>
+        </div>
+
+        <article id="previewPaper" class="paper-sheet" lang="fr" dir="ltr">
+          <div class="letter-header">
+            <div id="docSender" class="letter-sender"></div>
+            <div id="docPlaceDate" class="letter-place-date"></div>
+          </div>
+          <div id="docRecipient" class="letter-recipient" hidden></div>
+          <h1 id="docTitle" class="letter-title">ATTESTATION SUR L'HONNEUR</h1>
+          <p id="docSubject" class="letter-subject" hidden></p>
+          <div id="docBody" class="letter-body"></div>
+          <div id="docSignature" class="letter-signature">
+            <p id="docClosingDate"></p>
+            <p class="sig-label">Signature :</p>
+            <div class="sig-box" aria-hidden="true"></div>
+          </div>
+        </article>
+
+        <aside id="hostingChecklist" class="checklist-card" hidden>
+          <strong data-text="checklistTitle"></strong>
+          <ul>
+            <li data-text="checklistItem1"></li>
+            <li data-text="checklistItem2"></li>
+          </ul>
+        </aside>
+
+        <p id="disclaimerBox" class="disclaimer-note" data-text="disclaimerNote"></p>
+      </section>
+    </div>
+
+    <div class="mobile-dock">
+      <button id="mobilePrintBtn" type="button" class="primary-btn" data-text="printBtn">Imprimer / PDF</button>
+      <button id="mobileCopyBtn" type="button" class="secondary-btn" data-text="copyBtn">Copier</button>
+    </div>
+  </main>
+
+  <dialog aria-labelledby="guide">
+    <form method="dialog">
+      <h2 id="guide" data-text="help">Aide et paramètres</h2>
+      <button id="close" aria-label="Fermer">×</button>
+    </form>
+
+    <div class="dialog-setting">
+      <label for="language" data-text="language">Langue de l’interface</label>
+      <select id="language" aria-label="Langue de l’interface"></select>
+    </div>
+    <p class="region-badge" data-text="regionBadge"></p>
+
+    <h3 data-text="legalSectionTitle"></h3>
+    <p data-text="legalSectionBody"></p>
+
+    <!-- web:install -->
+    <button id="update" type="button" data-text="checkUpdate" hidden>Rechercher et installer les mises à jour</button>
+    <p data-text="browserUpdates"></p>
+    <span id="updateStatus" role="status"></span>
+    <a id="offline" href="./offline.html" download="fr-cerfa-attestation.html">
+      <span data-text="download">Télécharger le fichier HTML hors ligne</span> <small dir="ltr">Ctrl+S · ⌘S</small>
+    </a>
+    <p data-text="downloadHelp"></p>
+    <details id="versions">
+      <summary data-text="pastTitle">Historique des versions</summary>
+      <div class="current-version"><span data-text="pastCurrent">Version actuelle</span> <bdi id="activeVersion" dir="ltr"></bdi></div>
+      <p data-text="pastHint"></p>
+      <p id="versionNotice" role="status" hidden></p>
+      <ul id="pastVersions"></ul>
+      <button id="allVersions" type="button" data-text="pastAll" hidden>Voir toutes les versions</button>
+    </details>
+    <h3>iPhone / iPad</h3>
+    <p data-text="installApple"></p>
+    <h3>Android</h3>
+    <p data-text="installAndroid"></p>
+    <!-- /web:install -->
+    <footer>
+      <p data-text="author"></p>
+      <div class="footer-links">
+        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=fr-cerfa-attestation&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Signaler un bug / suggestion / idée</a>
+        <a href="./LICENSE" dir="ltr">© 2026 TaiOne · MIT License</a>
+      </div>
+    </footer>
+  </dialog>
+  <div id="toast" popover="manual" role="status" aria-live="polite"></div>
+</body>
+</html>
